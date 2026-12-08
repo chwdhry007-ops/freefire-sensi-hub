@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Fire Sensi Lab — Free Sensitivity Generator & Gaming Tools</title>
+<meta name="description" content="Free Fire sensitivity generator, DPI tools, HUD studio and practical guides. Mobile-first, no account needed.">
+<meta property="og:title" content="Free Fire Sensi Lab"><meta property="og:description" content="Free sensitivity generator and gaming tools."><meta property="og:type" content="website">
+<meta name="theme-color" content="#101014"><link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icon.svg"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="canonical" href="https://chwdhry007-ops.github.io/freefire-sensi-hub/"><meta property="og:image" content="https://chwdhry007-ops.github.io/freefire-sensi-hub/assets/icon-512.png"><meta property="og:url" content="https://chwdhry007-ops.github.io/freefire-sensi-hub/"><meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Free Fire Sensi Lab","applicationCategory":"GameApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free Fire sensitivity generator and gaming tools."}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home"><span class="brand-mark">◆</span> SENSI<span>LAB</span></a>
+  <nav id="nav">
+    <a href="#generator">Generator</a>
+    <a href="#tools">Tools</a>
+    <a href="#guides">Guides</a>
+    <a href="#about">About</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="small-btn" id="themeBtn" type="button" aria-label="Toggle theme">Theme</button>
+    <button class="small-btn mobile-menu" id="menuBtn" type="button" aria-label="Menu">Menu</button>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap" id="home">
+  <div>
+    <p class="eyebrow">FREE · NO LOGIN · MOBILE FIRST</p>
+    <h1>Phone ke hisaab se <em>sensitivity</em> settings</h1>
+    <p class="lead">RAM, refresh rate, finger count aur play style se recommended Free Fire sensitivity generate karo. HUD studio, DPI tips aur practical guides ke saath.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#generator">Generate Sensi</a>
+      <a class="btn secondary" href="#tools">Open Tools</a>
+    </div>
+    <div class="trust-row">
+      <span>No account</span>
+      <span>Works offline (PWA)</span>
+      <span>Not affiliated with Garena</span>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orb"></div>
+    <div class="aim-ring">SENSI</div>
+    <div class="stat-card"><strong>0–200</strong> Recommended range</div>
+  </div>
+</section>
+
+<section class="section wrap" id="generator">
+  <div class="section-heading">
+    <p class="eyebrow">SENSITIVITY GENERATOR</p>
+    <h2>Apne device ke hisaab se values</h2>
+    <p>Platform, model, RAM, refresh rate, fingers, style aur drag preference select karo. Output starting point hai — training room mein test karke fine-tune karo.</p>
+  </div>
+  <div class="panel">
+    <div class="generator-grid">
+      <div>
+        <div class="form-grid" id="form">
+          <label>Platform
+            <select id="platform"><option value="android">Android</option><option value="ios">iPhone / iOS</option></select>
+          </label>
+          <label>Device model
+            <input id="model" list="models" placeholder="e.g. Redmi Note 12, iPhone 13" autocomplete="off">
+            <datalist id="models"></datalist>
+          </label>
+          <label>RAM
+            <select id="ram"><option value="4">4 GB</option><option value="6">6 GB</option><option value="8" selected>8 GB</option><option value="12">12 GB+</option></select>
+          </label>
+          <label>Refresh rate
+            <select id="refresh"><option value="60">60 Hz</option><option value="90">90 Hz</option><option value="120" selected>120 Hz</option><option value="144">144 Hz</option></select>
+          </label>
+          <label>Fingers
+            <select id="fingers"><option value="2">2 finger</option><option value="3" selected>3 finger / claw</option><option value="4">4 finger</option></select>
+          </label>
+          <label>Play style
+            <select id="style"><option value="balanced" selected>Balanced</option><option value="aggressive">Aggressive</option><option value="passive">Passive / hold</option></select>
+          </label>
+          <label class="wide">Drag preference
+            <select id="drag"><option value="medium" selected>Medium</option><option value="light">Light drag</option><option value="heavy">Heavy drag</option></select>
+          </label>
+        </div>
+        <div class="result-box" id="resultBox" hidden>
+          <div class="result-head">
+            <div><strong id="resultTitle">Your settings</strong><div class="tiny" id="resultMeta"></div></div>
+            <div class="result-actions">
+              <button class="btn secondary" id="copyBtn" type="button">Copy</button>
+              <button class="btn secondary" id="shareBtn" type="button">Share</button>
+            </div>
+          </div>
+          <div class="value-grid" id="valueGrid"></div>
+        </div>
+      </div>
+      <aside class="tip-box">
+        <strong>Quick tips</strong><br><br>
+        • Values illustrative starting points hain.<br>
+        • Training mode mein 5–10 points adjust karo.<br>
+        • Ek baar mein sirf ek scope change karo.<br>
+        • Share link se profile dobara open ho sakta hai.
+      </aside>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn primary" id="generateBtn" type="button">Generate sensitivity</button>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="tools">
+  <div class="section-heading">
+    <p class="eyebrow">TOOLS</p>
+    <h2>Extra helpers</h2>
+    <p>HUD layout preview, FPS guidance aur Android DPI notes. Ye tools illustrative hain — game settings change nahi karte.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="tool-card">
+      <h3>HUD layout studio</h3>
+      <p>Finger layout preview aur button size notes. Actual in-game HUD import/export nahi hota.</p>
+      <button class="btn secondary" id="hudBtn" type="button">Open HUD studio</button>
+      <div class="hud-preview" id="hudPreview" hidden></div>
+    </div>
+    <div class="tool-card">
+      <h3>FPS stability helper</h3>
+      <p>Selected frame-rate option ke hisaab se practical guidance. Live FPS read nahi karta.</p>
+      <label>Target FPS
+        <select id="fpsOpt"><option>30</option><option selected>60</option><option>90</option><option>120</option></select>
+      </label>
+      <p class="tiny" id="fpsTip" style="margin-top:10px"></p>
+    </div>
+    <div class="tool-card">
+      <h3>Android DPI notes</h3>
+      <p>Smallest width / DPI ke bare mein short safety notes. Device settings change nahi karta.</p>
+      <button class="btn secondary" id="dpiBtn" type="button">Show notes</button>
+      <p class="tiny" id="dpiTip" style="margin-top:10px" hidden></p>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="guides">
+  <div class="section-heading">
+    <p class="eyebrow">GUIDES</p>
+    <h2>Practical short guides</h2>
+    <p>10 concise guides — generator logic, scopes, claw, gyro aur training routine.</p>
+  </div>
+  <div class="guide-grid" id="guideList"></div>
+</section>
+
+<section class="section wrap feedback">
+  <div>
+    <p class="eyebrow">HELP IMPROVE THE TOOL</p>
+    <h2>Did these values work for you?</h2>
+    <p>Send quick feedback. Your email app will open; nothing is sent automatically.</p>
+  </div>
+  <div class="feedback-actions">
+    <a class="btn secondary" href="mailto:feedback@example.com?subject=Sensi%20Lab%20Feedback&body=%F0%9F%91%8D%20The%20values%20worked%20for%20me.">👍 Worked</a>
+    <a class="btn secondary" href="mailto:feedback@example.com?subject=Sensi%20Lab%20Feedback&body=%F0%9F%91%8E%20The%20values%20did%20not%20work%20for%20me.">👎 Not yet</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-top">
+    <a class="brand" href="#home">◆ SENSI<span>LAB</span></a>
+    <div class="footer-links">
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#terms">Terms</a>
+      <a href="#disclaimer">Disclaimer</a>
+      <a href="#cookies">Cookie Policy</a>
+    </div>
+  </div>
+  <div class="wrap legal" id="disclaimer">Independent site, not affiliated with Garena or Free Fire. Values are recommended starting points, not guaranteed. No setting guarantees headshots or wins. No hacks, mods or cheats provided.</div>
+  <div class="wrap tiny" id="about">© <span id="year"></span> Sensi Lab · <span id="contact">Contact: feedback@example.com</span> · <span id="privacy">Privacy: data stays in your browser</span> · <span id="terms">Use at your own discretion</span> · <span id="cookies">No tracking cookies used</span></div>
+</footer>
+<script src="guides.js" defer></script><script src="app.js" defer></script>
+</body></html>
