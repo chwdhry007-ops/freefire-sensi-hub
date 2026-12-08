@@ -1,0 +1,10 @@
+Please upload the ORIGINAL index.html and app.js from the freefire-sensi-hub-v3-1.zip to replace the simplified versions.
+
+Steps:
+1. Open https://github.com/chwdhry007-ops/freefire-sensi-hub
+2. Click Add file > Upload files
+3. Upload index.html and app.js from the extracted zip (overwrite)
+4. Also upload assets/icon-192.png and assets/icon-512.png into the assets folder
+5. Enable Pages: Settings > Pages > Deploy from branch main / (root)
+
+After that the site will match the zip exactly.
