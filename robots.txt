@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chwdhry007-ops.github.io/freefire-sensi-hub/sitemap.xml
