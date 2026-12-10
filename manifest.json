@@ -1,7 +1,7 @@
 {
-  "name": "Sensi Lab — Free Sensitivity Generator",
+  "name": "Sensi Lab — Device-Based Sensitivity",
   "short_name": "Sensi Lab",
-  "description": "Free device-based Free Fire MAX sensitivity starting point generator.",
+  "description": "Free device-tiered Free Fire sensitivity and Android DPI starting ranges.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
