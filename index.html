@@ -2,64 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
-  <title>Sensi Lab — Device-Based Free Fire Sensitivity & DPI</title>
-  <meta name="description" content="Free device-based Free Fire sensitivity and Android DPI starting ranges for low-end, mid-range and flagship Android and iOS devices.">
+  <title>Sensi Lab — Free Fire Sensitivity & DPI Profile</title>
+  <meta name="description" content="Build a personalized Free Fire sensitivity profile from RAM, CPU/GPU performance, FPS, resolution, screen size, refresh rate, fingers and play style.">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script src="app.js?v=6" defer></script>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">S</span>SENSI <b>LAB</b></a><nav aria-label="Main navigation"><a href="#generator">Generator</a><a href="#how">How it works</a></nav><a class="nav-cta" href="#generator">Generate free</a></header>
   <main id="home">
     <section class="hero shell">
-      <div><p class="eyebrow">FREE · NO LOGIN · DEVICE-BASED</p><h1>Find your<br><em>starting settings.</em></h1><p class="lead">Built for Free Fire's 0–200 sensitivity scale. Select your platform, performance tier and stable in-game FPS for separate low-end, mid-range and flagship recommendations.</p><a class="btn primary" href="#generator">Build my settings ↓</a><div class="trust"><span>Android + iOS</span><span>Android DPI range</span><span>Training Grounds tuning</span></div></div>
-      <div class="hero-card" aria-label="Example profile"><div class="card-head"><span>SENSI PROFILE</span><b>READY</b></div><div class="reticle"><i></i></div><div class="hero-values"><div><strong>0—200</strong><small>Scale</small></div><div><strong>Free</strong><small>Always</small></div></div></div>
+      <div><p class="eyebrow">FREE · NO LOGIN · DEVICE PROFILE</p><h1>Your device.<br><em>Your control.</em></h1><p class="lead">Enter the hardware and game performance you actually have. The calculator uses CPU/GPU tier, stable FPS, RAM, resolution, refresh rate, finger layout and touch preference. It does not claim zero recoil or guaranteed headshots.</p><a class="btn primary" href="#generator">Build my profile ↓</a><div class="trust"><span>Android + iOS</span><span>0–200 scale</span><span>Local, no account</span></div></div>
+      <div class="hero-card"><div class="card-head"><span>DEVICE PROFILE</span><b>LOCAL</b></div><div class="reticle"><i></i></div><div class="hero-values"><div><strong>Hardware</strong><small>CPU · GPU · display</small></div><div><strong>Free</strong><small>No payment</small></div></div></div>
     </section>
-
     <section class="section shell" id="generator">
-      <div class="section-head"><div><p class="eyebrow">01 / DEVICE PROFILE</p><h2>Tell us about your device</h2></div><p>Stable FPS is more important than the phone's maximum refresh-rate claim. Enter known values; unknown values use safe middle ranges.</p></div>
+      <div class="section-head"><div><p class="eyebrow">01 / DEVICE + PLAY PROFILE</p><h2>Enter your actual specs</h2></div><p>Don't know a spec? Select “Unknown”; don't guess. Sensitivity is calculated separately from Android DPI.</p></div>
       <div class="builder">
         <form id="sensiForm" novalidate>
-          <div class="form-title"><span>A</span><div><strong>Device details</strong><small>Choose the nearest real performance tier.</small></div></div>
+          <div class="form-title"><span>A</span><div><strong>Device hardware</strong><small>Choose the closest performance tier—not just the phone price.</small></div></div>
           <div class="fields">
             <label>Platform<select id="platform"><option value="android">Android</option><option value="ios">iPhone / iOS</option></select></label>
-            <label>Device model<input id="model" placeholder="e.g. realme P4x 5G" maxlength="60"></label>
-            <label>RAM<select id="ram"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8" selected>8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label>
-            <label>Performance tier<select id="tier"><option value="low">Low-end / entry device</option><option value="mid" selected>Mid-range / average gaming</option><option value="high">High-end / flagship</option></select></label>
-            <label>Screen refresh rate<select id="refresh"><option value="60">60 Hz</option><option value="90">90 Hz</option><option value="120" selected>120 Hz</option><option value="144">144 Hz</option><option value="165">165 Hz</option><option value="custom">Custom</option></select><input id="refreshCustom" type="number" min="30" max="240" placeholder="30–240 Hz" hidden></label>
-            <label>Stable in-game FPS<select id="fps"><option value="30">30 FPS</option><option value="40">40 FPS</option><option value="60" selected>60 FPS</option><option value="90">90 FPS</option><option value="120">120 FPS</option></select></label>
-            <label>Screen size<select id="size"><option value="small">Compact / under 6.2 in</option><option value="standard" selected>Standard / 6.2–6.8 in</option><option value="large">Large / over 6.8 in</option></select></label>
-            <label>Current Android DPI<input id="currentDpi" type="number" min="200" max="700" inputmode="numeric" placeholder="Optional, e.g. 420"><small class="hint">Optional. Leave blank if unknown.</small></label>
+            <label>Device model<input id="model" placeholder="e.g. realme P4x 5G" maxlength="60" autocomplete="off"></label>
+            <label>RAM<select id="ram"><option value="unknown">Unknown</option><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8" selected>8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label>
+            <label>CPU / chipset tier<select id="cpuTier"><option value="unknown">Unknown</option><option value="entry">Entry / older chipset</option><option value="budget">Budget gaming</option><option value="mid" selected>Mid-range gaming</option><option value="upper">Upper mid-range</option><option value="flagship">Flagship</option></select></label>
+            <label>GPU tier<select id="gpuTier"><option value="unknown">Unknown</option><option value="entry">Entry GPU</option><option value="budget">Budget GPU</option><option value="mid" selected>Mid-range GPU</option><option value="upper">Upper mid-range GPU</option><option value="flagship">Flagship GPU</option></select></label>
+            <label>Screen resolution<select id="resolution"><option value="unknown">Unknown</option><option value="hd">HD / 720p class</option><option value="fhd" selected>FHD / 1080p class</option><option value="qhd">QHD / 1440p class</option><option value="other">Other</option></select></label>
+            <label>Display refresh rate<select id="refresh"><option value="unknown">Unknown</option><option value="60">60 Hz</option><option value="90">90 Hz</option><option value="120">120 Hz</option><option value="144">144 Hz</option><option value="165">165 Hz</option><option value="custom">Custom</option></select><input id="refreshCustom" type="number" min="30" max="240" placeholder="30–240 Hz" hidden></label>
+            <label>Stable in-game FPS<select id="fps"><option value="unknown">Unknown</option><option value="30">30 FPS</option><option value="40">40 FPS</option><option value="60" selected>60 FPS</option><option value="90">90 FPS</option><option value="120">120 FPS</option></select></label>
+            <label>Physical screen size<select id="screenSize"><option value="unknown">Unknown</option><option value="small">Under 6.2 in</option><option value="standard" selected>6.2–6.8 in</option><option value="large">Over 6.8 in</option></select></label>
+            <label>Current Android DPI (optional)<input id="currentDpi" type="number" min="200" max="1000" inputmode="numeric" placeholder="Unknown? Leave blank"><small class="hint">Used as your baseline; never auto-changed.</small></label>
           </div>
-          <div class="form-title second"><span>B</span><div><strong>Your control style</strong><small>These inputs change the drag and sensitivity feel.</small></div></div>
+          <div class="form-title second"><span>B</span><div><strong>How you play</strong><small>Finger layout and touch feel change your preference.</small></div></div>
           <div class="fields">
             <label>Finger layout<select id="fingers"><option value="2">2 fingers</option><option value="3" selected>3 fingers</option><option value="4">4 fingers</option><option value="5">5+ fingers</option></select></label>
-            <label>Play style<select id="style"><option value="balanced" selected>Balanced</option><option value="rush">Aggressive / rush</option><option value="steady">Steady / controlled</option></select></label>
-            <label>Touch response<select id="drag"><option value="light">Light / overshoots</option><option value="medium" selected>Medium / normal</option><option value="heavy">Heavy / aim feels slow</option></select></label>
-            <label>Aim goal<select id="goal"><option value="balanced" selected>Balanced aim</option><option value="tracking">Target tracking</option><option value="drag">Fast drag / headshots</option></select></label>
+            <label>Play style<select id="style"><option value="balanced" selected>Balanced</option><option value="rush">Aggressive / rush</option><option value="steady">Controlled / steady</option></select></label>
+            <label>Touch / drag feel<select id="drag"><option value="light">Light; aim moves too fast</option><option value="medium" selected>Medium / normal</option><option value="heavy">Heavy; aim feels slow</option></select></label>
+            <label>Aim preference<select id="aim"><option value="balanced" selected>Balanced aim</option><option value="tracking">Tracking</option><option value="drag">Drag aiming</option></select></label>
           </div>
           <p id="formError" class="error" role="alert" hidden></p>
-          <button class="btn primary generate" type="submit">Generate sensitivity & DPI →</button>
-          <p class="foot">Starting values only. Test in Training Grounds and tune gradually. No claim of guaranteed headshots or zero recoil.</p>
+          <button class="btn primary generate" type="submit">Calculate profile →</button>
+          <p class="foot">This is a deterministic estimate—not a measured per-device/game-version result. No sensitivity can remove weapon recoil, network delay, or guarantee a hit.</p>
         </form>
-        <aside class="privacy"><b>PRIVACY</b><h3>Runs locally</h3><p>Your choices stay in this browser. No account or payment.</p><hr><h3>Realme P4x 5G</h3><p>Example: 8 GB RAM, 144 Hz screen. Choose the performance tier that matches your actual chipset and stable FPS.</p></aside>
+        <aside class="privacy"><b>IMPORTANT</b><h3>No hidden specs</h3><p>Model name alone cannot reveal your regional chipset, RAM variant, thermal state, or actual game FPS. We calculate from the values you enter.</p><hr><h3>Android DPI safety</h3><p>DPI changes the whole Android interface, not just Free Fire. Keep your original value and revert if text or controls become uncomfortable. iPhone has no user-facing Android DPI control.</p></aside>
       </div>
-
       <section id="result" class="result" aria-live="polite" hidden>
-        <div class="result-head"><div><p class="eyebrow">02 / YOUR PROFILE</p><h2 id="resultTitle">Recommended settings</h2><p id="resultMeta"></p></div><div><button id="copyBtn" class="btn outline" type="button">Copy</button><button id="saveBtn" class="btn outline" type="button">Save locally</button></div></div>
-        <div class="result-grid">
-          <div class="values-panel"><div class="panel-label">SENSITIVITY <b>0—200</b></div><div id="valueGrid" class="values"></div><p class="note">Change only one value at a time in Training Grounds.</p></div>
-          <div class="dpi-panel"><div class="panel-label">ANDROID DPI</div><div id="dpiResult"></div></div>
-        </div>
-        <div class="tuning"><strong>Device check</strong><p id="deviceCheck"></p><button id="resetBtn" type="button">Reset</button></div>
+        <div class="result-head"><div><p class="eyebrow">02 / CALCULATED PROFILE</p><h2 id="resultTitle">Your settings</h2><p id="resultMeta"></p></div><div class="result-buttons"><button id="copyBtn" class="btn outline" type="button">Copy</button><button id="saveBtn" class="btn outline" type="button">Save locally</button></div></div>
+        <div class="result-grid"><div class="values-panel"><div class="panel-label">IN-GAME SENSITIVITY <b>0—200</b></div><div id="valueGrid" class="values"></div><p class="note">Sensitivity cannot eliminate weapon recoil. Use in-game recoil control and test one slider at a time.</p></div><div class="dpi-panel"><div class="panel-label">ANDROID DPI PROFILE</div><div id="dpiResult"></div></div></div>
+        <div class="tuning"><strong>Performance advice</strong><p id="deviceCheck"></p><button id="resetBtn" type="button">Reset</button></div>
       </section>
     </section>
-
-    <section class="how" id="how"><div class="shell"><p class="eyebrow">03 / WHY PROFILES DIFFER</p><h2>Performance changes the starting point.</h2><div class="cards"><article><span>LOW-END</span><h3>Lower FPS, higher drag control</h3><p>Unstable frame time and heavier input lag often benefit from stronger drag assistance and controlled sensitivity.</p></article><article><span>MID-RANGE</span><h3>Balanced response</h3><p>Stable 60–90 FPS gets a moderate profile instead of an extreme 100+ General value.</p></article><article><span>HIGH-END</span><h3>Precision over excess</h3><p>120 FPS and strong touch response can use higher precision, while 144 Hz alone does not guarantee 144 FPS.</p></article></div></div></section>
+    <section class="how" id="how"><div class="shell"><p class="eyebrow">02 / HOW TO READ THIS</p><h2>Hardware informs a profile; it cannot promise aim.</h2><div class="cards"><article><span>CPU + GPU</span><h3>Performance and heat</h3><p>Chipset and GPU tier are more informative than RAM alone. Actual sustained FPS can fall with heat, battery saver, or graphics settings.</p></article><article><span>DISPLAY</span><h3>Resolution, size, refresh</h3><p>Higher resolution adds rendering load. Refresh rate is the panel limit, not proof the game renders at that FPS.</p></article><article><span>DPI</span><h3>Android interface setting</h3><p>DPI affects the entire Android UI and varies by manufacturer. We show a cautious profile, not a universal “perfect” value. iOS DPI is not applicable.</p></article></div></div></section>
   </main>
-  <footer><div class="shell"><span>SENSI LAB</span><p>Independent fan tool · Not affiliated with Garena. Free Fire names belong to their respective owners.</p></div></footer>
-  <div id="toast" class="toast" role="status"></div>
+  <footer><div class="shell"><span>SENSI LAB</span><p>Independent fan tool. Not affiliated with Garena. Recoil and hit registration depend on weapon, game, network, and player input.</p></div></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
