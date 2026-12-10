@@ -1,27 +1,11 @@
 {
-  "name": "Free Fire Sensi Lab",
+  "name": "Sensi Lab — Free Sensitivity Generator",
   "short_name": "Sensi Lab",
-  "description": "Free Fire sensitivity generator and gaming tools",
+  "description": "Free device-based Free Fire MAX sensitivity starting point generator.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#101014",
-  "theme_color": "#101014",
-  "icons": [
-    {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
+  "icons": []
 }
