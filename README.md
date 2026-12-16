@@ -10,7 +10,7 @@ RAM, stable FPS, refresh rate, finger count, screen size, play style and drag fe
 
 ## DPI
 
-Android results include a model-independent suggested DPI and safe ±20 DPI test range. If the user enters a current DPI, that value is used as the reference. iPhone/iOS never receives an Android DPI value.
+Android results include a suggested DPI and small test range based on the device tier, resolution, screen size, RAM and chipset/GPU tiers. If the user enters a current DPI, that value is used as the reference. iPhone/iOS never receives an Android DPI value.
 
 Changing Android DPI can affect the whole interface. The UI must tell users to keep the original value and revert if necessary.
 
