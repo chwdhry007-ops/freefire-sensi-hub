@@ -16,8 +16,8 @@
       platform: $('platform').value,
       model: $('model').value.trim(),
       ram: Number($('ram').value),
-      cpu: $('cpu').value,
-      gpu: $('gpu').value,
+      cpu: $('cpu').value.trim(),
+      gpu: $('gpu').value.trim(),
       resolution: $('resolution').value,
       tier: $('tier').value,
       refresh,
@@ -47,12 +47,15 @@
   }
 
   function recommend(d) {
+    const cpu = classifyChip(d.cpu, 'cpu');
+    const gpu = classifyChip(d.gpu, 'gpu');
+    const modelProfile = deviceProfile(d);
     const tierBase = { low: 184, mid: 154, high: 132 }[d.tier];
 
     const fpsAdjustment = { 30: 14, 40: 9, 60: 2, 90: -6, 120: -12 }[d.fps] || 0;
     const ramAdjustment = { 2: 10, 3: 8, 4: 5, 6: 2, 8: 0, 12: -5, 16: -9 }[d.ram] || 0;
-    const cpuAdjustment = { low: 9, mid: 3, high: -4, flagship: -8 }[d.cpu] || 0;
-    const gpuAdjustment = { low: 8, mid: 3, high: -3, flagship: -7 }[d.gpu] || 0;
+    const cpuAdjustment = { low: 9, mid: 3, high: -4, flagship: -8 }[cpu] || 0;
+    const gpuAdjustment = { low: 8, mid: 3, high: -3, flagship: -7 }[gpu] || 0;
     const resolutionAdjustment = { hd: 7, fhd: 0, qhd: -5, unknown: 0 }[d.resolution] || 0;
     const refreshAdjustment = d.refresh <= 60 ? 8 : d.refresh <= 90 ? 5 :
       d.refresh <= 120 ? 0 : d.refresh <= 144 ? -3 : -5;
@@ -66,7 +69,7 @@
     let general = tierBase + fpsAdjustment + ramAdjustment + cpuAdjustment +
       gpuAdjustment + resolutionAdjustment + refreshAdjustment +
       stabilityAdjustment + sizeAdjustment + fingerAdjustment +
-      styleAdjustment + dragAdjustment + goalAdjustment;
+      styleAdjustment + dragAdjustment + goalAdjustment + modelProfile;
 
     if (d.platform === 'ios') general -= 4;
 
@@ -80,6 +83,34 @@
       'Sniper Scope': clamp(general - 34),
       'Free Look': clamp(general - 5)
     };
+  }
+
+  function deviceProfile(d) {
+    const model = d.model.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (model.includes('realme') && model.includes('p4x')) {
+      return d.ram === 8 ? 2 : d.ram === 12 ? -1 : 0;
+    }
+    if (model.includes('galaxys24') || model.includes('galaxys25')) return -3;
+    if (model.includes('iphone15') || model.includes('iphone16')) return -4;
+    if (model.includes('redmi') && model.includes('note')) return d.ram >= 8 ? 0 : 5;
+    return model ? 0 : 0;
+  }
+
+  function classifyChip(value, kind) {
+    const text = value.toLowerCase();
+    if (!text) return 'mid';
+
+    if (kind === 'cpu') {
+      if (/a18|a17|a16|8[6-9][0-9]|9[0-9][0-9]|dimensity\s*(92|93|94)|exynos\s*24/.test(text)) return 'flagship';
+      if (/a15|a14|7[6-9][0-9]|8[0-5][0-9]|dimensity\s*(8|7[0-9]|920|900)|exynos\s*(20|21|22)/.test(text)) return 'high';
+      if (/6[0-9][0-9]|helio|dimensity\s*(6|5|4)|exynos\s*(7|8|9)/.test(text)) return 'low';
+      return 'mid';
+    }
+
+    if (/adreno\s*(7[4-9][0-9]|8[0-9][0-9])|mali-g7|immortalis|apple gpu/.test(text)) return 'flagship';
+    if (/adreno\s*(6[5-9][0-9]|7[0-3][0-9])|mali-g(68|78|710|715)|mali-g(5|6)/.test(text)) return 'high';
+    if (/adreno\s*[4-5][0-9][0-9]|mali-g(52|57)|mali-t/.test(text)) return 'low';
+    return 'mid';
   }
 
   function dpi(d) {
@@ -96,8 +127,10 @@
     base += d.resolution === 'hd' ? 25 : d.resolution === 'qhd' ? -20 : 0;
     base += d.size === 'large' ? 15 : d.size === 'small' ? -15 : 0;
     base += d.ram <= 3 ? 20 : d.ram <= 6 ? 10 : d.ram >= 12 ? -20 : d.ram >= 16 ? -30 : 0;
-    base += d.cpu === 'low' ? 20 : d.cpu === 'flagship' ? -15 : d.cpu === 'high' ? -8 : 0;
-    base += d.gpu === 'low' ? 15 : d.gpu === 'flagship' ? -10 : d.gpu === 'high' ? -5 : 0;
+    const cpu = classifyChip(d.cpu, 'cpu');
+    const gpu = classifyChip(d.gpu, 'gpu');
+    base += cpu === 'low' ? 20 : cpu === 'flagship' ? -15 : cpu === 'high' ? -8 : 0;
+    base += gpu === 'low' ? 15 : gpu === 'flagship' ? -10 : gpu === 'high' ? -5 : 0;
     base = clamp(base, 300, 560);
 
     const low = clamp(base - 15, 300, 540);
@@ -201,11 +234,15 @@
   });
 
   $('model').addEventListener('input', () => {
-    if ($('model').value.toLowerCase().replace(/\s/g, '') === 'realme p4x5g') {
+    const normalized = $('model').value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (normalized.includes('realme') && normalized.includes('p4x')) {
       $('ram').value = '8';
       $('refresh').value = '144';
       $('refreshCustom').hidden = true;
       $('size').value = 'standard';
+      $('cpu').value = 'Dimensity 7400';
+      $('gpu').value = 'Mali-G615';
+      $('resolution').value = 'fhd';
     }
   });
 
