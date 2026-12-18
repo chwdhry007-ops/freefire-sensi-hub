@@ -212,7 +212,7 @@
       '',
       ...Object.entries(latest.values).map(([key, value]) => key + ': ' + value),
       '',
-      'Test in Training Grounds. Change one setting at a time.'
+      'Recommended one-click preset. Enter these values directly in the game settings.'
     ].join('\n');
 
     try {
@@ -257,6 +257,22 @@
   });
 
   $('copyBtn').addEventListener('click', copy);
+
+  $('oneClickBtn').addEventListener('click', async () => {
+    const d = read();
+    const error = validate(d);
+    $('formError').textContent = error;
+    $('formError').hidden = !error;
+    if (error) return;
+
+    const values = recommend(d);
+    render(d, values);
+    try {
+      localStorage.setItem('sensi-saved-profile-v4', JSON.stringify({ model: d.model || 'Custom device', details: d, values }));
+    } catch (e) {}
+    await copy();
+    toast('Preset ready and copied');
+  });
 
   $('saveBtn').addEventListener('click', () => {
     if (!latest) return;

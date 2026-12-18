@@ -1,4 +1,4 @@
-const CACHE='sensi-lab-v9';
+const CACHE='sensi-lab-v10';
 const FILES=['./','./index.html','./style.css','./app.js','./manifest.json'];
 
 self.addEventListener('install',event=>{
