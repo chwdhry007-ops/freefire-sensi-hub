@@ -1,4 +1,4 @@
-/* Multi-factor device calibration model. No data leaves the browser. */
+/* Hardware-aware calibration model. No data leaves the browser. */
 (function () {
   'use strict';
 
@@ -6,6 +6,19 @@
   const clamp = (value, min = 0, max = 200) => Math.max(min, Math.min(max, Math.round(value)));
 
   let latest = null;
+
+  // Conservative known-device calibration anchors. Values are deliberately
+  // profile adjustments, not claims of guaranteed per-model headshot settings.
+  const knownDevices = [
+    { match: ['realme p4x', 'realme p4 x'], tier: 'mid', ram: 8, refresh: 144, cpu: 'Dimensity 7400', gpu: 'Mali-G615', anchor: 168 },
+    { match: ['realme p4x 5g', 'realme p4 x 5g'], tier: 'mid', ram: 8, refresh: 144, cpu: 'Dimensity 7400', gpu: 'Mali-G615', anchor: 168 },
+    { match: ['iphone 16', 'iphone 16 pro', 'iphone 15', 'iphone 15 pro'], tier: 'high', refresh: 120, anchor: 128 },
+    { match: ['iphone 14', 'iphone 13', 'iphone 12'], tier: 'high', refresh: 60, anchor: 136 },
+    { match: ['galaxy s25', 'galaxy s24', 'galaxy s23'], tier: 'high', refresh: 120, anchor: 130 },
+    { match: ['galaxy s22', 'galaxy s21'], tier: 'high', refresh: 120, anchor: 136 },
+    { match: ['redmi note 13', 'redmi note 14', 'poco x6', 'poco x7'], tier: 'mid', refresh: 120, anchor: 158 },
+    { match: ['redmi 9', 'redmi 10', 'redmi 12', 'galaxy m', 'galaxy a'], tier: 'low', refresh: 90, anchor: 188 }
+  ];
 
   function read() {
     const refresh = $('refresh').value === 'custom'
@@ -49,31 +62,37 @@
   function recommend(d) {
     const cpu = classifyChip(d.cpu, 'cpu');
     const gpu = classifyChip(d.gpu, 'gpu');
-    const modelProfile = deviceProfile(d);
-    const tierBase = { low: 184, mid: 154, high: 132 }[d.tier];
+    const modelProfile = knownDeviceProfile(d);
+    const tierBase = modelProfile.anchor || { low: 188, mid: 158, high: 132 }[d.tier];
 
-    const fpsAdjustment = { 30: 14, 40: 9, 60: 2, 90: -6, 120: -12 }[d.fps] || 0;
-    const ramAdjustment = { 2: 10, 3: 8, 4: 5, 6: 2, 8: 0, 12: -5, 16: -9 }[d.ram] || 0;
-    const cpuAdjustment = { low: 9, mid: 3, high: -4, flagship: -8 }[cpu] || 0;
-    const gpuAdjustment = { low: 8, mid: 3, high: -3, flagship: -7 }[gpu] || 0;
-    const resolutionAdjustment = { hd: 7, fhd: 0, qhd: -5, unknown: 0 }[d.resolution] || 0;
+    // Low FPS and weak frame stability need more drag control. High FPS
+    // generally benefits from lower, more precise values.
+    const fpsAdjustment = { 30: 18, 40: 13, 60: 3, 90: -7, 120: -14 }[d.fps] || 0;
+    const ramAdjustment = { 2: 12, 3: 9, 4: 6, 6: 3, 8: 0, 12: -6, 16: -10 }[d.ram] || 0;
+    const cpuAdjustment = { low: 11, mid: 4, high: -5, flagship: -9 }[cpu] || 0;
+    const gpuAdjustment = { low: 9, mid: 3, high: -4, flagship: -8 }[gpu] || 0;
+    const resolutionAdjustment = { hd: 8, fhd: 0, qhd: -7 }[d.resolution] || 0;
     const refreshAdjustment = d.refresh <= 60 ? 8 : d.refresh <= 90 ? 5 :
-      d.refresh <= 120 ? 0 : d.refresh <= 144 ? -3 : -5;
-    const stabilityAdjustment = { unstable: 12, mostly: 5, stable: 0, locked: -4 }[d.stability] || 0;
-    const sizeAdjustment = { small: 4, standard: 0, large: -4 }[d.size] || 0;
-    const fingerAdjustment = { 2: -7, 3: 0, 4: 7, 5: 11 }[d.fingers] || 0;
-    const styleAdjustment = { balanced: 0, rush: 8, steady: -7 }[d.style] || 0;
-    const dragAdjustment = { light: 10, medium: 0, heavy: -10 }[d.drag] || 0;
-    const goalAdjustment = { balanced: 0, tracking: 4, drag: 10 }[d.goal] || 0;
+      d.refresh <= 120 ? 0 : d.refresh <= 144 ? -4 : -7;
+    const stabilityAdjustment = { unstable: 16, mostly: 7, stable: 0, locked: -5 }[d.stability] || 0;
+    const sizeAdjustment = { small: 5, standard: 0, large: -5 }[d.size] || 0;
+    const fingerAdjustment = { 2: -8, 3: 0, 4: 8, 5: 12 }[d.fingers] || 0;
+    const styleAdjustment = { balanced: 0, rush: 9, steady: -8 }[d.style] || 0;
+    const dragAdjustment = { light: 12, medium: 0, heavy: -12 }[d.drag] || 0;
+    const goalAdjustment = { balanced: 0, tracking: 5, drag: 12 }[d.goal] || 0;
+    const tierMismatchAdjustment = modelProfile.tier && modelProfile.tier !== d.tier
+      ? (modelProfile.tier === 'low' ? 8 : modelProfile.tier === 'high' ? -8 : 0)
+      : 0;
 
-    let general = tierBase + fpsAdjustment + ramAdjustment + cpuAdjustment +
-      gpuAdjustment + resolutionAdjustment + refreshAdjustment +
-      stabilityAdjustment + sizeAdjustment + fingerAdjustment +
-      styleAdjustment + dragAdjustment + goalAdjustment + modelProfile;
+    let general = tierBase +
+      fpsAdjustment + ramAdjustment + cpuAdjustment + gpuAdjustment +
+      resolutionAdjustment + refreshAdjustment + stabilityAdjustment +
+      sizeAdjustment + fingerAdjustment + styleAdjustment +
+      dragAdjustment + goalAdjustment + tierMismatchAdjustment;
 
-    if (d.platform === 'ios') general -= 4;
+    if (d.platform === 'ios') general -= 3;
 
-    general = clamp(general, 60, 200);
+    general = clamp(general, 70, 200);
 
     return {
       'General': clamp(general),
@@ -85,15 +104,21 @@
     };
   }
 
-  function deviceProfile(d) {
-    const model = d.model.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (model.includes('realme') && model.includes('p4x')) {
-      return d.ram === 8 ? 2 : d.ram === 12 ? -1 : 0;
+  function knownDeviceProfile(d) {
+    const model = d.model.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!model) return { anchor: null, tier: null };
+
+    const match = knownDevices.find(profile =>
+      profile.match.some(alias => model.includes(alias))
+    );
+    if (!match) return { anchor: null, tier: null };
+
+    let anchor = match.anchor;
+    if (match.match.some(alias => alias.includes('p4x'))) {
+      anchor += d.ram === 8 ? 0 : d.ram === 12 ? -6 : d.ram === 16 ? -9 : d.ram <= 6 ? 8 : 0;
+      if (d.ram === 12) anchor -= 2;
     }
-    if (model.includes('galaxys24') || model.includes('galaxys25')) return -3;
-    if (model.includes('iphone15') || model.includes('iphone16')) return -4;
-    if (model.includes('redmi') && model.includes('note')) return d.ram >= 8 ? 0 : 5;
-    return model ? 0 : 0;
+    return { anchor, tier: match.tier };
   }
 
   function classifyChip(value, kind) {
@@ -121,12 +146,16 @@
       };
     }
 
-    const baseByTier = { low: 430, mid: 410, high: 390 };
-    let base = baseByTier[d.tier];
+    const modelProfile = knownDeviceProfile(d);
+    const effectiveTier = modelProfile.tier || d.tier;
+    const baseByTier = { low: 450, mid: 420, high: 390 };
+    let base = baseByTier[effectiveTier];
 
     base += d.resolution === 'hd' ? 25 : d.resolution === 'qhd' ? -20 : 0;
     base += d.size === 'large' ? 15 : d.size === 'small' ? -15 : 0;
     base += d.ram <= 3 ? 20 : d.ram <= 6 ? 10 : d.ram >= 12 ? -20 : d.ram >= 16 ? -30 : 0;
+    base += d.fps <= 30 ? 15 : d.fps >= 120 ? -15 : d.fps >= 90 ? -8 : 0;
+    base += d.stability === 'unstable' ? 15 : d.stability === 'locked' ? -8 : 0;
     const cpu = classifyChip(d.cpu, 'cpu');
     const gpu = classifyChip(d.gpu, 'gpu');
     base += cpu === 'low' ? 20 : cpu === 'flagship' ? -15 : cpu === 'high' ? -8 : 0;
@@ -200,6 +229,7 @@
 
   async function copy() {
     if (!latest) return;
+    const dpiText = dpi(latest.details);
     const text = [
       latest.model + ' - Free Fire calibrated profile',
       'Platform: ' + latest.details.platform,
@@ -212,7 +242,11 @@
       '',
       ...Object.entries(latest.values).map(([key, value]) => key + ': ' + value),
       '',
-      'Recommended one-click preset. Enter these values directly in the game settings.'
+      latest.details.platform === 'ios'
+        ? 'Android DPI: not applicable on iOS'
+        : 'Android DPI: ' + dpiText.title + ' (' + dpiText.detail + ')',
+      '',
+      'Hardware-aware starting profile. Test in Training Grounds and tune one setting at a time.'
     ].join('\n');
 
     try {
@@ -243,6 +277,22 @@
       $('cpu').value = 'Dimensity 7400';
       $('gpu').value = 'Mali-G615';
       $('resolution').value = 'fhd';
+      $('tier').value = 'mid';
+    } else if (normalized.includes('iphone')) {
+      $('platform').value = 'ios';
+      $('platform').dispatchEvent(new Event('change'));
+      $('tier').value = 'high';
+      $('currentDpi').value = '';
+    } else if (/galaxys(21|22|23|24|25)/.test(normalized)) {
+      $('platform').value = 'android';
+      $('tier').value = 'high';
+      $('refresh').value = '120';
+      $('refreshCustom').hidden = true;
+    } else if (/redmi(9|10|12)|galaxy(a|m)/.test(normalized)) {
+      $('platform').value = 'android';
+      $('tier').value = 'low';
+      $('refresh').value = '90';
+      $('refreshCustom').hidden = true;
     }
   });
 
