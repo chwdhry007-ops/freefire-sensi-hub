@@ -14,6 +14,7 @@
 
     return {
       platform: $('platform').value,
+      brand: $('brand').value.trim(),
       model: $('model').value.trim(),
       ram: Number($('ram').value),
       cpu: $('cpu').value.trim(),
@@ -27,7 +28,10 @@
       fingers: Number($('fingers').value),
       style: $('style').value,
       drag: $('drag').value,
-      goal: $('goal').value,
+      sampling: $('sampling').value,
+      aimStyle: $('aimStyle').value,
+      weapon: $('weapon').value,
+      recoilControl: $('recoilControl').value,
       currentDpi: $('currentDpi').value ? Number($('currentDpi').value) : null
     };
   }
@@ -49,39 +53,37 @@
   function recommend(d) {
     const cpu = classifyChip(d.cpu, 'cpu');
     const gpu = classifyChip(d.gpu, 'gpu');
-    const tierBase = { low: 188, mid: 158, high: 132 }[d.tier];
-
-    // Low FPS and weak frame stability need more drag control. High FPS
-    // generally benefits from lower, more precise values.
-    const fpsAdjustment = { 30: 18, 40: 13, 60: 3, 90: -7, 120: -14 }[d.fps] || 0;
-    const ramAdjustment = { 2: 12, 3: 9, 4: 6, 6: 3, 8: 0, 12: -6, 16: -10 }[d.ram] || 0;
-    const cpuAdjustment = { low: 11, mid: 4, high: -5, flagship: -9 }[cpu] || 0;
-    const gpuAdjustment = { low: 9, mid: 3, high: -4, flagship: -8 }[gpu] || 0;
-    const resolutionAdjustment = { hd: 8, fhd: 0, qhd: -7 }[d.resolution] || 0;
-    const refreshAdjustment = d.refresh <= 60 ? 8 : d.refresh <= 90 ? 5 :
-      d.refresh <= 120 ? 0 : d.refresh <= 144 ? -4 : -7;
-    const stabilityAdjustment = { unstable: 16, mostly: 7, stable: 0, locked: -5 }[d.stability] || 0;
-    const sizeAdjustment = { small: 5, standard: 0, large: -5 }[d.size] || 0;
-    const fingerAdjustment = { 2: -8, 3: 0, 4: 8, 5: 12 }[d.fingers] || 0;
-    const styleAdjustment = { balanced: 0, rush: 9, steady: -8 }[d.style] || 0;
-    const dragAdjustment = { light: 12, medium: 0, heavy: -12 }[d.drag] || 0;
-    const goalAdjustment = { balanced: 0, tracking: 5, drag: 12 }[d.goal] || 0;
-    let general = tierBase +
-      fpsAdjustment + ramAdjustment + cpuAdjustment + gpuAdjustment +
-      resolutionAdjustment + refreshAdjustment + stabilityAdjustment +
-      sizeAdjustment + fingerAdjustment + styleAdjustment +
-      dragAdjustment + goalAdjustment;
-
-    if (d.platform === 'ios') general -= 3;
-
-    general = clamp(general, 70, 200);
+    const hardware = clamp(56 +
+      { low: 20, mid: 0, high: -16 }[d.tier] +
+      { 2: 12, 3: 10, 4: 7, 6: 4, 8: 0, 12: -5, 16: -8 }[d.ram] +
+      { low: 8, mid: 0, high: -6, flagship: -10 }[cpu] +
+      { low: 6, mid: 0, high: -5, flagship: -8 }[gpu] +
+      (d.refresh <= 60 ? 6 : d.refresh <= 90 ? 3 : d.refresh <= 120 ? 0 : -5) +
+      { hd: 4, fhd: 0, qhd: -4, unknown: 0 }[d.resolution] +
+      { small: 4, standard: 0, large: -4 }[d.size], 0, 100);
+    const touch = clamp(50 +
+      { light: -12, medium: 0, heavy: 12 }[d.drag] +
+      { 2: 5, 3: 0, 4: -5 }[d.fingers] +
+      { unknown: 0, 120: 8, 180: 6, 240: 4, 360: 2, 480: 0, 600: -2 }[d.sampling], 0, 100);
+    const player = clamp(50 +
+      { balanced: 0, drag: 18, onetap: 8, spray: -8 }[d.aimStyle] +
+      { balanced: 0, smg: 8, ar: 0, shotgun: 12, sniper: -16 }[d.weapon] +
+      { balanced: 0, rush: 6, steady: -6 }[d.style] +
+      { good: -4, average: 0, 'needs-help': -8 }[d.recoilControl], 0, 100);
+    const fpsStability = clamp(50 +
+      { 30: 14, 40: 9, 60: 0, 90: -7, 120: -12 }[d.fps] +
+      { unstable: -10, mostly: -4, stable: 0, locked: 3 }[d.stability], 0, 100);
+    const weighted = hardware * 0.30 + touch * 0.30 + player * 0.25 + fpsStability * 0.15;
+    let general = clamp(95 + weighted, 70, 200);
+    if (d.platform === 'ios') general = clamp(general - 3, 70, 200);
+    latest = { factors: { hardware, touch, player, fpsStability, weighted } };
 
     return {
       'General': clamp(general),
       'Red Dot': clamp(general - 8),
-      '2x Scope': clamp(general - 10),
-      '4x Scope': clamp(general - 20),
-      'Sniper Scope': clamp(general - 34),
+      '2x Scope': clamp(general - (d.weapon === 'sniper' ? 18 : 10) - (d.recoilControl === 'needs-help' ? 5 : 0)),
+      '4x Scope': clamp(general - 20 - (d.recoilControl === 'needs-help' ? 5 : 0)),
+      'Sniper Scope': clamp(general - 34 - (d.recoilControl === 'needs-help' ? 5 : 0)),
       'Free Look': clamp(general - 5)
     };
   }
@@ -118,6 +120,7 @@
   }
 
   function render(d, values) {
+    const factors = latest && latest.factors;
     const grid = $('valueGrid');
     grid.replaceChildren();
 
@@ -129,9 +132,16 @@
     });
 
     const model = d.model || 'Custom ' + (d.platform === 'ios' ? 'iPhone' : 'Android') + ' device';
-    $('resultTitle').textContent = model + ' - estimated profile';
-    $('resultMeta').textContent =
-      d.platform === 'ios' ? 'iPhone / iOS' : 'Android / ' + d.ram + ' GB RAM';
+    const device = [d.brand, model].filter(Boolean).join(' ');
+    $('resultTitle').textContent = device + ' - estimated profile';
+    $('resultMeta').textContent = [
+      d.platform === 'ios' ? 'iPhone / iOS' : 'Android / ' + d.ram + ' GB RAM',
+      d.refresh + ' Hz display',
+      d.fps + ' FPS (' + d.stability + ')',
+      d.sampling === 'unknown' ? 'Touch sampling unknown' : d.sampling + ' Hz touch',
+      d.fingers + ' fingers',
+      d.weapon + ' / ' + d.aimStyle
+    ].join(' · ');
 
     const dp = dpi(d);
     $('dpiResult').innerHTML =
@@ -142,8 +152,17 @@
     $('deviceCheck').textContent =
       'This is an unverified estimate, not a setting measured on your phone. Sensitivity cannot remove weapon recoil or fix ping, hit registration, or FPS drops.';
 
+    $('factorBreakdown').innerHTML =
+      '<strong>Conceptual inputs (not an official formula)</strong>' +
+      '<div><span>Hardware · 30%</span><b>' + factors.hardware + '/100</b></div>' +
+      '<div><span>Touch · 30%</span><b>' + factors.touch + '/100</b></div>' +
+      '<div><span>Player / weapon · 25%</span><b>' + factors.player + '/100</b></div>' +
+      '<div><span>FPS stability · 15%</span><b>' + factors.fpsStability + '/100</b></div>' +
+      '<p>Weighted estimate: ' + Math.round(factors.weighted) +
+      '. These weights are a conceptual heuristic, not validated device measurements.</p>';
+
     $('result').hidden = false;
-    latest = { model, details: d, values };
+    latest = { model: device, details: d, values, factors };
 
     try {
       localStorage.setItem('sensi-profile-v3', JSON.stringify(latest));
@@ -166,12 +185,16 @@
     const text = [
       latest.model + ' - Free Fire estimated profile',
       'Platform: ' + latest.details.platform,
+      'Brand / model: ' + [latest.details.brand, latest.details.model].filter(Boolean).join(' '),
       'RAM: ' + latest.details.ram + ' GB',
       'CPU tier: ' + latest.details.cpu,
       'GPU tier: ' + latest.details.gpu,
       'Resolution: ' + latest.details.resolution,
       'Screen: ' + latest.details.refresh + ' Hz',
       'Stable FPS: ' + latest.details.fps,
+      'Touch sampling: ' + latest.details.sampling + ' Hz',
+      'Fingers: ' + latest.details.fingers,
+      'Weapon / aim style: ' + latest.details.weapon + ' / ' + latest.details.aimStyle,
       '',
       ...Object.entries(latest.values).map(([key, value]) => key + ': ' + value),
       '',
@@ -239,6 +262,9 @@
         ' and ' + adjust('Red Dot', -5) + ' for the next Training Grounds test. Keep DPI unchanged; test 10 short upward drags.',
       undershoot: () => 'Set ' + adjust('General', 5) +
         ' and ' + adjust('Red Dot', 5) + ' for the next Training Grounds test. Keep DPI unchanged; test 10 short upward drags.',
+      lateral: () => 'If the same test repeatedly overshoots sideways, set ' + adjust('Red Dot', -5) +
+        ' and use a shorter, straighter drag. If the crosshair is steady but the shots miss, check weapon spread and ping instead.',
+      'touch-delay': () => 'Do not compensate for lag with extreme sensitivity. Confirm the FPS is stable, check whether your phone/game exposes a touch sampling setting, and test again after the device cools.',
       'scope-2x': () => 'Set ' + adjust('2x Scope', -5) + ' for your next test. Change no other value; retest with the same weapon and distance.',
       'scope-4x': () => 'Set ' + adjust('4x Scope', -5) + ' for your next test. Change no other value; retest with the same weapon and distance.',
       'scope-sniper': () => 'Set ' + adjust('Sniper Scope', -5) + ' for your next test. Change no other value; retest with the same weapon and distance.',
