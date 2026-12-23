@@ -7,19 +7,6 @@
 
   let latest = null;
 
-  // Conservative known-device calibration anchors. Values are deliberately
-  // profile adjustments, not claims of guaranteed per-model headshot settings.
-  const knownDevices = [
-    { match: ['realme p4x', 'realme p4 x'], tier: 'mid', ram: 8, refresh: 144, cpu: 'Dimensity 7400', gpu: 'Mali-G615', anchor: 168 },
-    { match: ['realme p4x 5g', 'realme p4 x 5g'], tier: 'mid', ram: 8, refresh: 144, cpu: 'Dimensity 7400', gpu: 'Mali-G615', anchor: 168 },
-    { match: ['iphone 16', 'iphone 16 pro', 'iphone 15', 'iphone 15 pro'], tier: 'high', refresh: 120, anchor: 128 },
-    { match: ['iphone 14', 'iphone 13', 'iphone 12'], tier: 'high', refresh: 60, anchor: 136 },
-    { match: ['galaxy s25', 'galaxy s24', 'galaxy s23'], tier: 'high', refresh: 120, anchor: 130 },
-    { match: ['galaxy s22', 'galaxy s21'], tier: 'high', refresh: 120, anchor: 136 },
-    { match: ['redmi note 13', 'redmi note 14', 'poco x6', 'poco x7'], tier: 'mid', refresh: 120, anchor: 158 },
-    { match: ['redmi 9', 'redmi 10', 'redmi 12', 'galaxy m', 'galaxy a'], tier: 'low', refresh: 90, anchor: 188 }
-  ];
-
   function read() {
     const refresh = $('refresh').value === 'custom'
       ? Number($('refreshCustom').value)
@@ -62,8 +49,7 @@
   function recommend(d) {
     const cpu = classifyChip(d.cpu, 'cpu');
     const gpu = classifyChip(d.gpu, 'gpu');
-    const modelProfile = knownDeviceProfile(d);
-    const tierBase = modelProfile.anchor || { low: 188, mid: 158, high: 132 }[d.tier];
+    const tierBase = { low: 188, mid: 158, high: 132 }[d.tier];
 
     // Low FPS and weak frame stability need more drag control. High FPS
     // generally benefits from lower, more precise values.
@@ -80,15 +66,11 @@
     const styleAdjustment = { balanced: 0, rush: 9, steady: -8 }[d.style] || 0;
     const dragAdjustment = { light: 12, medium: 0, heavy: -12 }[d.drag] || 0;
     const goalAdjustment = { balanced: 0, tracking: 5, drag: 12 }[d.goal] || 0;
-    const tierMismatchAdjustment = modelProfile.tier && modelProfile.tier !== d.tier
-      ? (modelProfile.tier === 'low' ? 8 : modelProfile.tier === 'high' ? -8 : 0)
-      : 0;
-
     let general = tierBase +
       fpsAdjustment + ramAdjustment + cpuAdjustment + gpuAdjustment +
       resolutionAdjustment + refreshAdjustment + stabilityAdjustment +
       sizeAdjustment + fingerAdjustment + styleAdjustment +
-      dragAdjustment + goalAdjustment + tierMismatchAdjustment;
+      dragAdjustment + goalAdjustment;
 
     if (d.platform === 'ios') general -= 3;
 
@@ -102,23 +84,6 @@
       'Sniper Scope': clamp(general - 34),
       'Free Look': clamp(general - 5)
     };
-  }
-
-  function knownDeviceProfile(d) {
-    const model = d.model.toLowerCase().replace(/\s+/g, ' ').trim();
-    if (!model) return { anchor: null, tier: null };
-
-    const match = knownDevices.find(profile =>
-      profile.match.some(alias => model.includes(alias))
-    );
-    if (!match) return { anchor: null, tier: null };
-
-    let anchor = match.anchor;
-    if (match.match.some(alias => alias.includes('p4x'))) {
-      anchor += d.ram === 8 ? 0 : d.ram === 12 ? -6 : d.ram === 16 ? -9 : d.ram <= 6 ? 8 : 0;
-      if (d.ram === 12) anchor -= 2;
-    }
-    return { anchor, tier: match.tier };
   }
 
   function classifyChip(value, kind) {
@@ -146,37 +111,9 @@
       };
     }
 
-    const modelProfile = knownDeviceProfile(d);
-    const effectiveTier = modelProfile.tier || d.tier;
-    const baseByTier = { low: 450, mid: 420, high: 390 };
-    let base = baseByTier[effectiveTier];
-
-    base += d.resolution === 'hd' ? 25 : d.resolution === 'qhd' ? -20 : 0;
-    base += d.size === 'large' ? 15 : d.size === 'small' ? -15 : 0;
-    base += d.ram <= 3 ? 20 : d.ram <= 6 ? 10 : d.ram >= 12 ? -20 : d.ram >= 16 ? -30 : 0;
-    base += d.fps <= 30 ? 15 : d.fps >= 120 ? -15 : d.fps >= 90 ? -8 : 0;
-    base += d.stability === 'unstable' ? 15 : d.stability === 'locked' ? -8 : 0;
-    const cpu = classifyChip(d.cpu, 'cpu');
-    const gpu = classifyChip(d.gpu, 'gpu');
-    base += cpu === 'low' ? 20 : cpu === 'flagship' ? -15 : cpu === 'high' ? -8 : 0;
-    base += gpu === 'low' ? 15 : gpu === 'flagship' ? -10 : gpu === 'high' ? -5 : 0;
-    base = clamp(base, 300, 560);
-
-    const low = clamp(base - 15, 300, 540);
-    const high = clamp(base + 15, 320, 560);
-
-    if (d.currentDpi) {
-      return {
-        title: base + ' DPI',
-        detail: 'Safe test center around ' + base + ' DPI, within ' + low + '-' + high +
-          ' DPI. Your current value is ' + d.currentDpi + ' DPI. Change in 10-20 DPI steps and test stability.'
-      };
-    }
-
     return {
-      title: base + ' DPI',
-      detail: 'Suggested test range: ' + low + '-' + high +
-        ' DPI. Back up the original DPI before changing developer settings.'
+      title: d.currentDpi ? 'Keep ' + d.currentDpi + ' DPI' : 'Keep current DPI',
+      detail: 'There is no verified model-specific DPI value here. Changing Android display density affects the whole interface and will not remove weapon recoil or fix hit registration.'
     };
   }
 
@@ -192,22 +129,18 @@
     });
 
     const model = d.model || 'Custom ' + (d.platform === 'ios' ? 'iPhone' : 'Android') + ' device';
-    $('resultTitle').textContent = model + ' - calibrated profile';
+    $('resultTitle').textContent = model + ' - estimated profile';
     $('resultMeta').textContent =
       d.platform === 'ios' ? 'iPhone / iOS' : 'Android / ' + d.ram + ' GB RAM';
 
     const dp = dpi(d);
     $('dpiResult').innerHTML =
       '<div class="dpi-main"><strong>' + dp.title + '</strong><span>' +
-      (d.platform === 'ios' ? 'iOS has no Android DPI control' : 'Device-scaled starting point') +
+      (d.platform === 'ios' ? 'iOS has no Android DPI control' : 'No guessed DPI values') +
       '</span></div><p class="dpi-detail">' + dp.detail + '</p>';
 
     $('deviceCheck').textContent =
-      d.refresh >= 144
-        ? 'A ' + d.refresh + ' Hz screen and ' + d.fps + ' stable FPS are separate inputs. Only the stable in-game FPS affects frame-flow compensation.'
-        : d.stability === 'unstable'
-          ? 'Your unstable frame rate lowers precision. Use a lower graphics preset and retest after temperature and lag stabilize.'
-          : 'Your CPU, GPU, resolution, stable FPS and frame stability are all included in this profile.';
+      'This is an unverified estimate, not a setting measured on your phone. Sensitivity cannot remove weapon recoil or fix ping, hit registration, or FPS drops.';
 
     $('result').hidden = false;
     latest = { model, details: d, values };
@@ -231,7 +164,7 @@
     if (!latest) return;
     const dpiText = dpi(latest.details);
     const text = [
-      latest.model + ' - Free Fire calibrated profile',
+      latest.model + ' - Free Fire estimated profile',
       'Platform: ' + latest.details.platform,
       'RAM: ' + latest.details.ram + ' GB',
       'CPU tier: ' + latest.details.cpu,
@@ -246,7 +179,7 @@
         ? 'Android DPI: not applicable on iOS'
         : 'Android DPI: ' + dpiText.title + ' (' + dpiText.detail + ')',
       '',
-      'Hardware-aware starting profile. Test in Training Grounds and tune one setting at a time.'
+      'Unverified estimate only. Test in Training Grounds; sensitivity cannot guarantee headshots or remove weapon recoil.'
     ].join('\n');
 
     try {
@@ -267,35 +200,6 @@
     $('currentDpi').placeholder = ios ? 'Not applicable on iOS' : 'Optional, e.g. 420';
   });
 
-  $('model').addEventListener('input', () => {
-    const normalized = $('model').value.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (normalized.includes('realme') && normalized.includes('p4x')) {
-      $('ram').value = '8';
-      $('refresh').value = '144';
-      $('refreshCustom').hidden = true;
-      $('size').value = 'standard';
-      $('cpu').value = 'Dimensity 7400';
-      $('gpu').value = 'Mali-G615';
-      $('resolution').value = 'fhd';
-      $('tier').value = 'mid';
-    } else if (normalized.includes('iphone')) {
-      $('platform').value = 'ios';
-      $('platform').dispatchEvent(new Event('change'));
-      $('tier').value = 'high';
-      $('currentDpi').value = '';
-    } else if (/galaxys(21|22|23|24|25)/.test(normalized)) {
-      $('platform').value = 'android';
-      $('tier').value = 'high';
-      $('refresh').value = '120';
-      $('refreshCustom').hidden = true;
-    } else if (/redmi(9|10|12)|galaxy(a|m)/.test(normalized)) {
-      $('platform').value = 'android';
-      $('tier').value = 'low';
-      $('refresh').value = '90';
-      $('refreshCustom').hidden = true;
-    }
-  });
-
   $('sensiForm').addEventListener('submit', event => {
     event.preventDefault();
     const d = read();
@@ -307,6 +211,37 @@
   });
 
   $('copyBtn').addEventListener('click', copy);
+
+  $('calibrateBtn').addEventListener('click', () => {
+    if (!latest) {
+      $('calibrationAdvice').textContent = 'Generate a profile first; then use this observed-result test.';
+      return;
+    }
+
+    const issue = $('aimIssue').value;
+    const values = latest.values;
+    const adjust = (name, amount) => {
+      const previous = values[name];
+      values[name] = clamp(previous + amount);
+      const card = [...document.querySelectorAll('.value')]
+        .find(item => item.querySelector('span').textContent === name);
+      if (card) card.querySelector('strong').textContent = values[name];
+      return name + ': ' + previous + ' → ' + values[name];
+    };
+    const advice = {
+      overshoot: () => 'Set ' + adjust('General', -5) +
+        ' and ' + adjust('Red Dot', -5) + ' for the next Training Grounds test. Keep DPI unchanged; test 10 short upward drags.',
+      undershoot: () => 'Set ' + adjust('General', 5) +
+        ' and ' + adjust('Red Dot', 5) + ' for the next Training Grounds test. Keep DPI unchanged; test 10 short upward drags.',
+      'scope-2x': () => 'Set ' + adjust('2x Scope', -5) + ' for your next test. Change no other value; retest with the same weapon and distance.',
+      'scope-4x': () => 'Set ' + adjust('4x Scope', -5) + ' for your next test. Change no other value; retest with the same weapon and distance.',
+      'scope-sniper': () => 'Set ' + adjust('Sniper Scope', -5) + ' for your next test. Change no other value; retest with the same weapon and distance.',
+      recoil: () => 'Sensitivity cannot remove a weapon’s recoil. Use short 3–5 shot bursts and pull down while firing. If scoped aim itself over-corrects, lower only that scope by 5 and retest.',
+      miss: () => 'Do not raise sensitivity for this symptom. Check weapon range/spread, crosshair placement, ping and whether the game registers hits; sensitivity cannot fix hit registration.',
+      lag: () => 'Sensitivity cannot fix stutter or input delay. Lower graphics, close background apps, let the phone cool, and test again only when FPS is stable.'
+    };
+    $('calibrationAdvice').textContent = advice[issue]();
+  });
 
   $('oneClickBtn').addEventListener('click', async () => {
     const d = read();
@@ -321,7 +256,7 @@
       localStorage.setItem('sensi-saved-profile-v4', JSON.stringify({ model: d.model || 'Custom device', details: d, values }));
     } catch (e) {}
     await copy();
-    toast('Preset ready and copied');
+    toast('Estimate copied');
   });
 
   $('saveBtn').addEventListener('click', () => {

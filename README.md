@@ -1,19 +1,17 @@
-# Sensi Lab — Fix for Device-Tiered Recommendations
+# Sensi Lab
 
-This branch replaces the old tiny additive sensitivity formula with meaningful device tiers:
+Free Fire sensitivity estimate and in-game calibration helper. The profile is not measured on each device and cannot guarantee headshots, eliminate weapon recoil, or fix network/hit-registration problems.
 
-- Low-end / unstable-FPS: much higher drag/general starting values.
-- Mid-range: balanced intermediate values.
-- High-end / high-FPS: lower, more precise starting values.
+## What the generator does
 
-RAM, stable FPS, refresh rate, finger count, screen size, play style and drag feel all affect the 0–200 game values. The formula does not claim scientifically verified per-model values or guarantee headshots.
+- Produces a rough 0–200 sensitivity estimate using the entered device and control inputs.
+- Does not infer chipset, GPU, resolution, or performance from a model name.
+- Does not guess Android DPI. Keep the current display density while testing sensitivity; changing it affects the whole interface.
+- Provides a feedback-driven next test: adjust General/Red Dot only for consistent overshoot or undershoot, and scope sensitivity only when scoped aim itself over-corrects.
+- Explains when the symptom is more likely recoil control, stutter, or hit registration than sensitivity.
 
-## DPI
-
-Android results include a suggested DPI and small test range based on the device tier, resolution, screen size, RAM and chipset/GPU tiers. If the user enters a current DPI, that value is used as the reference. iPhone/iOS never receives an Android DPI value.
-
-Changing Android DPI can affect the whole interface. The UI must tell users to keep the original value and revert if necessary.
+Test changes in Training Grounds with the same weapon and distance. Change one value by five points, repeat the same test, and revert if control worsens. Sensitivity alone cannot remove recoil.
 
 ## Deployment
 
-Push this branch to GitHub, open a pull request into `main`, merge, and GitHub Pages will publish from `main`.
+GitHub Pages publishes the `main` branch from the repository root.
