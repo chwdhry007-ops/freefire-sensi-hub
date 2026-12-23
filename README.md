@@ -5,6 +5,7 @@ Free Fire sensitivity estimate and in-game calibration helper. The profile is no
 ## What the generator does
 
 - Produces a rough 0–200 sensitivity estimate using the entered device and control inputs.
+- Keeps Red Dot below General, including after feedback-based adjustments.
 - Does not infer chipset, GPU, resolution, or performance from a model name.
 - Does not guess Android DPI. Keep the current display density while testing sensitivity; changing it affects the whole interface.
 - Provides a feedback-driven next test: adjust General/Red Dot only for consistent overshoot or undershoot, and scope sensitivity only when scoped aim itself over-corrects.

@@ -1,6 +1,6 @@
 const GUIDES=[
 {t:"How the generator works",b:"The generated profile is an unverified estimate, not settings measured on your phone. Hardware specifications cannot predict perfect sensitivity. Test in Training Grounds and change one value by 5 points only when you consistently overshoot or undershoot."},
-{t:"General vs Red Dot",b:"General sensitivity controls overall camera movement. Red Dot is for close-range tracking. Keep Red Dot a little higher than General if you spray a lot at mid range. If you overshoot targets, lower Red Dot first."},
+{t:"General vs Red Dot",b:"General sensitivity controls overall camera movement. Red Dot is for close-range tracking. This generator keeps Red Dot below General; tune them from observed overshoot or undershoot in Training Grounds, changing one value at a time."},
 {t:"2x / 4x scope tips",b:"2x is the workhorse for mid-range fights. 4x needs slower, smoother flicks. Many players keep 2x close to Red Dot and drop 4x 15–30 points lower so scope sway stays controllable. Practice holding angles in training."},
 {t:"AWM and sniper scope",b:"Sniper sensitivity should be lower than assault scopes so you do not over-flick. Focus on micro-adjustments after the first shot. If you miss vertical follow-ups, raise it slightly; if you lose the target sideways, lower it."},
 {t:"Free look / camera",b:"Free look is used for peeking and checking corners without committing the crosshair. Set it high enough to glance quickly but not so high that you lose orientation. Practice free-look peeks in custom rooms."},

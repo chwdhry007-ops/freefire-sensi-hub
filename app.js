@@ -78,7 +78,7 @@
 
     return {
       'General': clamp(general),
-      'Red Dot': clamp(general + 4),
+      'Red Dot': clamp(general - 8),
       '2x Scope': clamp(general - 10),
       '4x Scope': clamp(general - 20),
       'Sniper Scope': clamp(general - 34),
@@ -223,9 +223,15 @@
     const adjust = (name, amount) => {
       const previous = values[name];
       values[name] = clamp(previous + amount);
-      const card = [...document.querySelectorAll('.value')]
-        .find(item => item.querySelector('span').textContent === name);
-      if (card) card.querySelector('strong').textContent = values[name];
+      if (name === 'General' || name === 'Red Dot') {
+        values['Red Dot'] = Math.min(values['Red Dot'], Math.max(0, values['General'] - 1));
+      }
+      document.querySelectorAll('.value').forEach(card => {
+        const label = card.querySelector('span').textContent;
+        if (label === name || label === 'Red Dot') {
+          card.querySelector('strong').textContent = values[label];
+        }
+      });
       return name + ': ' + previous + ' → ' + values[name];
     };
     const advice = {
